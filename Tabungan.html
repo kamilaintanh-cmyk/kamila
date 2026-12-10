@@ -1,0 +1,375 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Tabungan Kucing Oren</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background-color: #fff1d6;
+            color: #603b24;
+            overflow-x: hidden;
+        }
+
+        /* Hiasan polkadot */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(#f5a044 3px, transparent 3px);
+            background-size: 35px 35px;
+            opacity: 0.20;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        header {
+            text-align: center;
+            padding: 35px 15px;
+            background: #ffad55;
+            border-bottom: 7px dotted #fff0d2;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 30px;
+            color: #663817;
+        }
+
+        header p {
+            margin-bottom: 0;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: #fffaf0;
+            padding: 25px;
+            border-radius: 25px;
+            border: 4px solid #f5b66b;
+            box-shadow: 0 7px 15px #a66b3540;
+            margin-bottom: 25px;
+        }
+
+        .cat {
+            text-align: center;
+            font-size: 85px;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #d97726;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin-top: 7px;
+            border: 2px solid #f2b36d;
+            border-radius: 12px;
+            font-size: 16px;
+            background: #fff;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #e77d26;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 22px;
+            border: none;
+            border-radius: 15px;
+            background: #ed8a32;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #c9671b;
+            transform: scale(1.02);
+        }
+
+        .hasil {
+            text-align: center;
+            background: #ffe1b5;
+            padding: 20px;
+            border-radius: 18px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .total {
+            font-size: 30px;
+            color: #bd5c16;
+            font-weight: bold;
+        }
+
+        .riwayat {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            border: 1px solid #efc18c;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #ffbd75;
+        }
+
+        .penjelasan {
+            background: #fff0d7;
+            padding: 15px;
+            border-radius: 15px;
+            line-height: 1.7;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #ffad55;
+            margin-top: 30px;
+        }
+
+        .hiasan {
+            text-align: center;
+            font-size: 25px;
+            margin: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🐱 Simulasi Tabungan Mahasiswa</h1>
+    <p>Menabung sedikit demi sedikit, lama-lama menjadi banyak!</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+
+        <div class="cat">🐈</div>
+
+        <h2>🍊 Tabungan Kucing Oren 🍊</h2>
+
+        <p style="text-align:center;">
+            Yuk, hitung tabunganmu untuk membeli buku
+            dan memenuhi kebutuhan kuliah!
+        </p>
+
+        <label>💰 Saldo Awal (Rp)</label>
+        <input type="number" id="saldoAwal" value="100000" min="0">
+
+        <label>🪙 Nominal Tabungan Harian (Rp)</label>
+        <input type="number" id="tabunganHarian" value="5000" min="0">
+
+        <label>📅 Jumlah Hari Menabung</label>
+        <input type="number" id="jumlahHari" value="365" min="1">
+
+        <button onclick="hitungTabungan()">
+            🐾 Hitung Tabungan
+        </button>
+
+        <div class="hasil" id="hasil">
+
+            <h2>🎉 Hasil Tabungan Kamu!</h2>
+
+            <p>Saldo awal:</p>
+            <b id="tampilAwal"></b>
+
+            <p>Total uang yang ditabung:</p>
+            <b id="tampilTabungan"></b>
+
+            <p>Total saldo akhir:</p>
+            <div class="total" id="totalSaldo"></div>
+
+            <p id="pesan"></p>
+
+        </div>
+    </div>
+
+    <div class="card" id="bagianRiwayat" style="display:none;">
+
+        <h2>🐾 Riwayat Tabungan Harian</h2>
+
+        <div class="riwayat">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Hari</th>
+                        <th>Tabungan</th>
+                        <th>Total Saldo</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tabelRiwayat"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+
+        <h2>📖 Penjelasan Perhitungan</h2>
+
+        <div class="penjelasan">
+            <p>
+                Aplikasi ini menggunakan perulangan
+                <b>for</b> dalam JavaScript untuk menghitung
+                perkembangan tabungan setiap hari.
+            </p>
+
+            <p><b>Rumus:</b></p>
+
+            <p>
+                Total Saldo = Saldo Awal +
+                (Tabungan Harian × Jumlah Hari)
+            </p>
+
+            <p><b>Contoh perhitungan:</b></p>
+
+            <p>Saldo awal = Rp100.000</p>
+            <p>Tabungan harian = Rp5.000</p>
+            <p>Jumlah hari = 365 hari</p>
+
+            <p>
+                Total = Rp100.000 + (Rp5.000 × 365)
+            </p>
+
+            <p>
+                Total = <b>Rp1.925.000</b>
+            </p>
+        </div>
+
+    </div>
+
+    <div class="hiasan">
+        🐱 🧡 🐾 🐈 🧡 🐾
+    </div>
+
+</div>
+
+<footer>
+    <p>© 2026 Simulasi Tabungan Mahasiswa</p>
+    <p>Dibuat dengan ❤️ dan semangat kucing oren</p>
+</footer>
+
+<script>
+
+    function hitungTabungan() {
+
+        // Mengambil nilai input
+        let saldoAwal = Number(
+            document.getElementById("saldoAwal").value
+        );
+
+        let tabunganHarian = Number(
+            document.getElementById("tabunganHarian").value
+        );
+
+        let jumlahHari = Number(
+            document.getElementById("jumlahHari").value
+        );
+
+        // Validasi input
+        if (
+            document.getElementById("saldoAwal").value === "" ||
+            document.getElementById("tabunganHarian").value === "" ||
+            document.getElementById("jumlahHari").value === "" ||
+            !Number.isSafeInteger(saldoAwal) ||
+            !Number.isSafeInteger(tabunganHarian) ||
+            !Number.isSafeInteger(jumlahHari) ||
+            saldoAwal < 0 ||
+            tabunganHarian < 0 ||
+            jumlahHari < 1
+        ) {
+            alert("Masukkan angka yang valid!");
+            return;
+        }
+
+        // Saldo dimulai dari saldo awal
+        let saldo = saldoAwal;
+
+        // Menghitung perkembangan tabungan
+        let tabel = "";
+
+        for (let hari = 1; hari <= jumlahHari; hari++) {
+
+            saldo = saldo + tabunganHarian;
+
+            tabel += `
+                <tr>
+                    <td>${hari}</td>
+                    <td>${tabunganHarian.toLocaleString("id-ID")}</td>
+                    <td>Rp ${saldo.toLocaleString("id-ID")}</td>
+                </tr>
+            `;
+        }
+
+        // Menghitung total tabungan
+        let totalTabungan = tabunganHarian * jumlahHari;
+
+        // Menampilkan hasil
+        document.getElementById("tampilAwal").innerHTML =
+            "Rp " + saldoAwal.toLocaleString("id-ID");
+
+        document.getElementById("tampilTabungan").innerHTML =
+            "Rp " + totalTabungan.toLocaleString("id-ID");
+
+        document.getElementById("totalSaldo").innerHTML =
+            "Rp " + saldo.toLocaleString("id-ID");
+
+        document.getElementById("pesan").innerHTML =
+            "Hebat! Kamu berhasil menabung selama " +
+            jumlahHari + " hari! 🐱";
+
+        document.getElementById("hasil").style.display = "block";
+
+        // Menampilkan riwayat
+        document.getElementById("tabelRiwayat").innerHTML = tabel;
+
+        document.getElementById("bagianRiwayat").style.display = "block";
+    }
+
+    // Otomatis menghitung saat halaman dibuka
+    hitungTabungan();
+
+</script>
+
+</body>
+</html>
