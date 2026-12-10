@@ -1,0 +1,336 @@
+<div class="container">
+  <h1>🐱 Simulasi Inflasi Harga Buku</h1>
+  <p class="subtitle">
+    Simulasi perkembangan harga buku dan daya beli mahasiswa
+  </p>
+
+  <div class="input-area">
+    <label>Uang yang Dimiliki (Rp)</label>
+    <input type="number" id="uang" value="100000" min="0" />
+
+    <label>Harga Awal Buku (Rp)</label>
+    <input type="number" id="harga" value="13250" min="1" />
+
+    <label>Tingkat Inflasi per Tahun (%)</label>
+    <input type="number" id="inflasi" value="5" min="0" step="0.1" />
+
+    <label>Tahun Awal</label>
+    <input type="number" id="tahunAwal" value="2025" />
+
+    <label>Tahun Akhir</label>
+    <input type="number" id="tahunAkhir" value="2035" />
+
+    <button onclick="hitungInflasi()">Hitung Simulasi</button>
+  </div>
+
+  <div id="ringkasan" class="ringkasan"></div>
+
+  <h2>📚 Tabel Perkembangan Harga Buku</h2>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Tahun</th>
+          <th>Harga Buku</th>
+          <th>Jumlah Buku</th>
+          <th>Daya Beli</th>
+          <th>Perubahan Daya Beli</th>
+        </tr>
+      </thead>
+      <tbody id="hasil"></tbody>
+    </table>
+  </div>
+
+  <div id="kesimpulan" class="kesimpulan"></div>
+</div>
+
+function formatRupiah(angka) {
+  return "Rp" + angka.toLocaleString("id-ID", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function hitungInflasi() {
+  const uang = Number(document.getElementById("uang").value);
+  const hargaAwal = Number(document.getElementById("harga").value);
+  const inflasi = Number(document.getElementById("inflasi").value);
+  const tahunAwal = Number(document.getElementById("tahunAwal").value);
+  const tahunAkhir = Number(document.getElementById("tahunAkhir").value);
+
+  const hasil = document.getElementById("hasil");
+  const ringkasan = document.getElementById("ringkasan");
+  const kesimpulan = document.getElementById("kesimpulan");
+
+  hasil.innerHTML = "";
+  ringkasan.innerHTML = "";
+  kesimpulan.innerHTML = "";
+
+  // Validasi input
+  if (
+    !Number.isFinite(uang) ||
+    !Number.isFinite(hargaAwal) ||
+    !Number.isFinite(inflasi) ||
+    !Number.isInteger(tahunAwal) ||
+    !Number.isInteger(tahunAkhir) ||
+    uang < 0 ||
+    hargaAwal <= 0 ||
+    inflasi < 0 ||
+    tahunAkhir < tahunAwal ||
+    tahunAkhir - tahunAwal > 200
+  ) {
+    alert("Periksa kembali input! Nilai tidak boleh negatif dan tahun akhir harus lebih besar atau sama dengan tahun awal.");
+    return;
+  }
+
+  const jumlahAwal = Math.floor(uang / hargaAwal);
+  let hargaTerakhir = hargaAwal;
+  let jumlahTerakhir = jumlahAwal;
+
+  // Perulangan perkembangan harga setiap tahun
+  for (let tahun = tahunAwal; tahun <= tahunAkhir; tahun++) {
+
+    let selisihTahun = tahun - tahunAwal;
+
+    // Menghitung harga buku dengan inflasi majemuk
+    let hargaBuku = hargaAwal *
+      Math.pow(1 + inflasi / 100, selisihTahun);
+
+    let jumlahBuku = Math.floor(uang / hargaBuku);
+
+    // Daya beli dibandingkan tahun awal
+    let dayaBeli = jumlahAwal > 0
+      ? (jumlahBuku / jumlahAwal) * 100
+      : 0;
+
+    let perubahan = jumlahAwal > 0
+      ? ((jumlahBuku - jumlahAwal) / jumlahAwal) * 100
+      : 0;
+
+    if (tahun === tahunAwal) {
+      hargaTerakhir = hargaBuku;
+      jumlahTerakhir = jumlahBuku;
+    }
+
+    hasil.innerHTML += `
+      <tr>
+        <td>${tahun}</td>
+        <td>${formatRupiah(hargaBuku)}</td>
+        <td>${jumlahBuku} buku</td>
+        <td>${dayaBeli.toFixed(2)}%</td>
+        <td>${perubahan > 0 ? "+" : ""}${perubahan.toFixed(2)}%</td>
+      </tr>
+    `;
+
+    if (tahun === tahunAkhir) {
+      hargaTerakhir = hargaBuku;
+      jumlahTerakhir = jumlahBuku;
+    }
+  }
+
+  // Menampilkan ringkasan simulasi
+  const perubahanHarga =
+    ((hargaTerakhir - hargaAwal) / hargaAwal) * 100;
+
+  const dayaBeliAkhir = jumlahAwal > 0
+    ? (jumlahTerakhir / jumlahAwal) * 100
+    : 0;
+
+  ringkasan.innerHTML = `
+    <div class="kartu">
+      Uang yang Dimiliki
+      <strong>${formatRupiah(uang)}</strong>
+    </div>
+
+    <div class="kartu">
+      Harga Buku Tahun ${tahunAwal}
+      <strong>${formatRupiah(hargaAwal)}</strong>
+    </div>
+
+    <div class="kartu">
+      Harga Buku Tahun ${tahunAkhir}
+      <strong>${formatRupiah(hargaTerakhir)}</strong>
+    </div>
+
+    <div class="kartu">
+      Jumlah Buku di Tahun ${tahunAkhir}
+      <strong>${jumlahTerakhir} Buku</strong>
+    </div>
+  `;
+
+  // Kesimpulan
+  let keterangan = jumlahTerakhir < jumlahAwal
+    ? `Daya beli menurun sebanyak ${Math.abs(
+        ((jumlahTerakhir - jumlahAwal) / (jumlahAwal || 1)) * 100
+      ).toFixed(2)}% berdasarkan jumlah buku yang dapat dibeli.`
+    : jumlahTerakhir === jumlahAwal
+    ? "Jumlah buku yang dapat dibeli tetap sama."
+    : "Jumlah buku yang dapat dibeli meningkat.";
+
+  kesimpulan.innerHTML = `
+    <h3>🐱 Kesimpulan Simulasi</h3>
+    Pada tahun ${tahunAwal}, uang ${formatRupiah(uang)}
+    dapat membeli ${jumlahAwal} buku.
+
+    <br><br>
+
+    Pada tahun ${tahunAkhir}, harga satu buku menjadi
+    ${formatRupiah(hargaTerakhir)} dan uang yang sama hanya
+    dapat membeli ${jumlahTerakhir} buku.
+
+    <br><br>
+
+    Kenaikan harga buku selama periode simulasi:
+    <strong>${perubahanHarga.toFixed(2)}%</strong>.
+
+    <br><br>
+
+    Daya beli pada tahun terakhir:
+    <strong>${dayaBeliAkhir.toFixed(2)}%</strong>
+    dibandingkan tahun awal.
+
+    <br><br>
+
+    <strong>${keterangan}</strong>
+  `;
+}
+
+// Langsung tampilkan simulasi saat halaman dibuka
+hitungInflasi();
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 25px;
+  font-family: Arial, sans-serif;
+  background: #fff4df;
+  color: #51351f;
+}
+
+.container {
+  max-width: 1000px;
+  margin: auto;
+  padding: 25px;
+  background: #fffdf7;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px #d9bd91;
+}
+
+h1 {
+  text-align: center;
+  color: #d97706;
+}
+
+.subtitle {
+  text-align: center;
+  color: #806044;
+  margin-bottom: 25px;
+}
+
+.input-area {
+  display: grid;
+  gap: 10px;
+  background: #fff0ce;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+label {
+  font-weight: bold;
+}
+
+input {
+  padding: 11px;
+  border: 1px solid #d6a66b;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+button {
+  margin-top: 12px;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  background: #e58b27;
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #bd6815;
+}
+
+.ringkasan {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.kartu {
+  background: #ffedc2;
+  padding: 18px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.kartu strong {
+  display: block;
+  font-size: 22px;
+  color: #c56c13;
+  margin-top: 10px;
+}
+
+h2 {
+  color: #b96a20;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  min-width: 650px;
+}
+
+th {
+  background: #d98227;
+  color: white;
+  padding: 13px;
+}
+
+td {
+  padding: 12px;
+  border-bottom: 1px solid #ecd5b4;
+}
+
+tbody tr:nth-child(even) {
+  background: #fff3dc;
+}
+
+.kesimpulan {
+  margin-top: 25px;
+  padding: 20px;
+  background: #fff0ce;
+  border-left: 5px solid #e58b27;
+  border-radius: 8px;
+  line-height: 1.7;
+}
+
+@media(max-width: 600px) {
+  body {
+    padding: 10px;
+  }
+
+  .container {
+    padding: 15px;
+  }
+}
